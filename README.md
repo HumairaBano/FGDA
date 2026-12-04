@@ -62,7 +62,8 @@ python -m pip install numpy==2.1.2 pandas==2.2.3
 3. Download and prepare the datasets following [DATA_PREPROCESSING.md](DATA_PREPROCESSING.md).
 4. Check the dataset path in the selected script. Replace any machine-specific absolute path with the corresponding local path.
 5. Select the early-termination configuration and execute the dataset-specific Python script.
-6. Record execution times, comparison counts and approximation results under identical experimental conditions. For case studies, run the approximation and rule-validation scripts.
+6. Record execution times, comparison counts and approximation results under identical experimental conditions.
+7. For case studies, run the approximation and rule-validation scripts.
 
 ### Portable dataset paths
 
