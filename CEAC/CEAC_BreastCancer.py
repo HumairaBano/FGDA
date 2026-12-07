@@ -139,7 +139,7 @@ for decision_class in [2,4]:
 # UPWARD CLASS UNIONS
 # ============================================================
 
-for decision_class in [2.4]:
+for decision_class in [2,4]:
 
     # Step 1: Assign upward class union to k
     k_mask = decision_values >= decision_class
