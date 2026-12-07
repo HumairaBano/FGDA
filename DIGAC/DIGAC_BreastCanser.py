@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import time
 from pathlib import Path
 
@@ -7,18 +8,18 @@ def counted_dominance(a, b, greater_equal):
     for key in a:
         attribute_comparisons += 1
         if greater_equal:
-            if not (a[key] >= b[key]):
+            if a[key] < b[key]:
                 return False
         else:
-            if not (a[key] <= b[key]):
+            if a[key] > b[key]:
                 return False
     return True
 
 def compute_DIGC(df, condition_cols, decision_col):
     global cl_comparisons, attribute_comparisons
 
-    # Optimize grouping operation
-    grouped = df.groupby(condition_cols, as_index=False).agg(
+    # Group identical observed values and identical missing-value patterns.
+    grouped = df.groupby(condition_cols, as_index=False, dropna=False).agg(
         D_min=(decision_col, 'min'),
         D_max=(decision_col, 'max')
     ).copy()  # Avoid fragmentation warning
@@ -39,7 +40,7 @@ def compute_DIGC(df, condition_cols, decision_col):
         group_id = grouped.at[i, 'group_id']
 
         # Ensure the mask has correct shape using NumPy vectorization
-        mask = (df_values == row).all(axis=1)
+        mask = ((df_values == row) | (np.isnan(df_values) & np.isnan(row))).all(axis=1)
         matched_indices = set(df.index[mask])
 
         # Avoid IndexError by ensuring mask length matches df index
@@ -47,8 +48,11 @@ def compute_DIGC(df, condition_cols, decision_col):
             group_objects[group_id] = list(matched_indices)
             remaining_indices -= matched_indices
 
-        # Count all elementwise equality comparisons actually performed
+        # Count one logical criterion-equality test per object and criterion.
         attribute_comparisons += df_values.size
+
+    if remaining_indices:
+        raise RuntimeError("Some objects were not assigned to granules.")
 
     D_values = sorted(df[decision_col].unique())
     DIG_result = {}
@@ -215,10 +219,10 @@ original_count = len(df)
 condition_cols = [f'q{i}' for i in range(1, 10)]
 decision_col = 'd'
 df[condition_cols] = df[condition_cols].apply(pd.to_numeric, errors='coerce')
-# Retain the complete-case policy of the CBC implementation.
-df = df[condition_cols + [decision_col]].dropna().copy()
-if len(df) != original_count:
-    print('WARNING: Missing-value rows removed; use identical objects in all algorithms.')
+# Retain all objects; missing conditional values do not refute dominance.
+df = df[condition_cols + [decision_col]].copy()
+if df[decision_col].isna().any():
+    raise ValueError('Missing decision labels: check preprocessing.')
 
 
 attribute_comparisons = 0
@@ -254,6 +258,7 @@ end_time = time.time()
 print('DIGAC: Breast Cancer')
 print('Total objects:', len(df))
 print('Dropped rows:', original_count - len(df))
+print('Objects with missing conditional values:', df[condition_cols].isna().any(axis=1).sum())
 print('Conditional attributes:', len(condition_cols))
 print('Decision classes:', decision_values)
 print('Total granules:', len(group_objects))
