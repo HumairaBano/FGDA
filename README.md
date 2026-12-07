@@ -16,7 +16,7 @@ Early termination stops the criterion-level dominance evaluation as soon as the 
 | --- | --- |
 | FGDA | Built into the implementation and enabled by default. |
 | DIGAC | Built into the implementation and enabled by default. |
-| OPAC | Built into the implementation provided in the `OPAC` folder. |
+| OPAC | Built into the implementation and enabled by default. |
 | Classical DRSA | Enable by uncommenting the existing `break` statements in both the downward and upward approximation computation sections. |
 | CEAC | Enable by uncommenting the existing `break` statements in both the downward and upward approximation computation sections. |
 | RPDA | Use the dataset-specific scripts in `RPDA/RPDA_EarlyTermination`. Early termination is enabled by default. |
@@ -30,17 +30,13 @@ Early termination stops the criterion-level dominance evaluation as soon as the 
 
 Only the criterion-level `break` statements should be changed. The remaining approximation computation logic should be preserved.
 
-### Running OPAC with early termination
+### Running FGDA, DIGAC and OPAC
 
-Use the dataset-specific scripts provided in the `OPAC` folder. These scripts include explicit early termination in the dominance evaluation loops. No manual activation is required.
+Run the corresponding dataset-specific scripts directly. Early termination is already incorporated into their dominance evaluation procedures. No manual activation is required.
 
 ### Running RPDA with early termination
 
 Use the dataset-specific scripts in `RPDA/RPDA_EarlyTermination`. These scripts stop criterion-level evaluation at the first violated condition. No manual activation is required. Use the scripts directly in the `RPDA` folder for experiments without criterion-level early termination.
-
-### Running FGDA and DIGAC
-
-Run the corresponding dataset-specific scripts directly. Early termination is already incorporated into their dominance evaluation procedures.
 
 ## Experimental environment
 
